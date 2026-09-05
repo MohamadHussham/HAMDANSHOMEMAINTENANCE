@@ -377,7 +377,7 @@ export default function App() {
         className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/75 transition-colors"
       >
         <Phone size={14} />
-        +1 (617-368-0505)
+        Call US
       </a>
 
       <button
@@ -414,7 +414,7 @@ export default function App() {
                 href="tel:0016173680505"
                 className="flex items-center gap-2 text-sm font-bold text-primary"
               >
-                <Phone size={14} /> +1 (617-368-0505)
+                <Phone size={14} /> Call NOW
               </a>
               <button
                 onClick={() => scrollTo("contact")}
@@ -721,7 +721,7 @@ export default function App() {
               className="bg-white text-accent font-bold px-7 py-4 rounded-lg hover:bg-white/90 transition-colors flex items-center gap-2 text-sm"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
-              <Phone size={17} /> +1 (617-368-0505)
+              <Phone size={17} /> Call US
             </a>
             <button
               onClick={() => scrollTo("contact")}
@@ -761,7 +761,7 @@ export default function App() {
                     Phone
                   </p>
                   <p className="text-sm font-bold text-foreground mt-0.5">
-                    +1 (617-368-0505)
+                    Call US
                   </p>
                 </div>
               </a>
@@ -812,7 +812,7 @@ export default function App() {
               HAMDANS  HOME  MAINTENANCE  LLC
             </p>
             <p className="text-primary-foreground/50 text-xs mt-1">
-              Cincinnati Area · Licensed & Insured
+              Cincinnati, OH & Surrounding Areas · Licensed & Insured
             </p>
           </div>
           <div className="flex gap-6 text-sm text-primary-foreground/60">
@@ -820,7 +820,7 @@ export default function App() {
               href="tel:0016173680505"
               className="hover:text-primary-foreground transition-colors"
             >
-              +1 (617-368-0505)
+              Call US
             </a>
             <a
               href="mailto:hamdanshomemaintenance@gmail.com"
