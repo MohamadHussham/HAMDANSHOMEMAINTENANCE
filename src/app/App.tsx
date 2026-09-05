@@ -435,7 +435,7 @@ export default function App() {
         {/* Left — copy */}
         <div className="flex flex-col justify-center px-8 md:px-16 lg:px-20 py-24 md:py-0">
           <span className="text-accent text-xs font-bold tracking-[0.2em] uppercase mb-5">
-            Cincinnati Area
+            Cincinnati, OH & Surrounding Areas
           </span>
           <h1
             className="text-[clamp(2.8rem,6vw,4.5rem)] font-extrabold text-primary leading-[1.05] mb-6"
