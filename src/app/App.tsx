@@ -377,7 +377,7 @@ export default function App() {
         className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/75 transition-colors"
       >
         <Phone size={14} />
-        Call US
+        Call Us
       </a>
 
       <button
@@ -721,7 +721,7 @@ export default function App() {
               className="bg-white text-accent font-bold px-7 py-4 rounded-lg hover:bg-white/90 transition-colors flex items-center gap-2 text-sm"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
-              <Phone size={17} /> Call US
+              <Phone size={17} /> Call Us
             </a>
             <button
               onClick={() => scrollTo("contact")}
@@ -761,7 +761,7 @@ export default function App() {
                     Phone
                   </p>
                   <p className="text-sm font-bold text-foreground mt-0.5">
-                    Call US
+                    Call Us
                   </p>
                 </div>
               </a>
@@ -820,7 +820,7 @@ export default function App() {
               href="tel:6173680505"
               className="hover:text-primary-foreground transition-colors"
             >
-              Call US
+              Call Us
             </a>
             <a
               href="mailto:hamdanshomemaintenance@gmail.com"
