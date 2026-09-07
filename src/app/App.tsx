@@ -373,7 +373,7 @@ export default function App() {
 
     <div className="flex items-center gap-4">
       <a
-        href="tel:0016173680505"
+        href="tel:6173680505"
         className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/75 transition-colors"
       >
         <Phone size={14} />
@@ -411,7 +411,7 @@ export default function App() {
             ))}
             <div className="flex flex-col gap-2 pt-2 border-t border-border">
               <a
-                href="tel:0016173680505"
+                href="tel:6173680505"
                 className="flex items-center gap-2 text-sm font-bold text-primary"
               >
                 <Phone size={14} /> Call NOW
@@ -457,7 +457,7 @@ export default function App() {
               Get a Free Estimate <ChevronRight size={16} />
             </button>
             <a
-              href="tel:0016173680505"
+              href="tel:6173680505"
               className="border-2 border-primary text-primary font-bold px-8 py-4 rounded-lg hover:bg-primary/5 transition-all flex items-center gap-2 text-sm"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
@@ -717,7 +717,7 @@ export default function App() {
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <a
-              href="tel:0016173680505"
+              href="tel:6173680505"
               className="bg-white text-accent font-bold px-7 py-4 rounded-lg hover:bg-white/90 transition-colors flex items-center gap-2 text-sm"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
@@ -752,7 +752,7 @@ export default function App() {
               hours with a clear, no-obligation quote.
             </p>
             <div className="flex flex-col gap-5">
-              <a href="tel:0016173680505" className="flex items-center gap-4 group">
+              <a href="tel:6173680505" className="flex items-center gap-4 group">
                 <div className="w-11 h-11 rounded-xl bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors shrink-0">
                   <Phone size={17} className="text-accent" />
                 </div>
@@ -817,7 +817,7 @@ export default function App() {
           </div>
           <div className="flex gap-6 text-sm text-primary-foreground/60">
             <a
-              href="tel:0016173680505"
+              href="tel:6173680505"
               className="hover:text-primary-foreground transition-colors"
             >
               Call US
