@@ -1155,7 +1155,7 @@ export default function App() {
               HAMDANS  HOME  MAINTENANCE  LLC
             </p>
             <p className="text-primary-foreground/50 text-xs mt-1">
-              Cincinnati, OH & Surrounding Areas · Licensed & Insured
+              The Greater Cincinnati & Dayton Areas · Licensed & Insured
             </p>
           </div>
           <div className="flex gap-6 text-sm text-primary-foreground/60">
