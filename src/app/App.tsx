@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Phone,
   Mail,
@@ -14,6 +14,12 @@ import {
   Wrench,
   Package,
   Hammer,
+  Bath,
+  UtensilsCrossed,
+  Refrigerator,
+  Home,
+  ChevronDown,
+  Snowflake,
 } from "lucide-react";
 
 const services = [
@@ -44,6 +50,45 @@ const services = [
     description:
       "Fixtures, shelving, curtain rods, TV mounts, and more. If it needs to be installed securely, we get it done right.",
     features: ["TV & Wall Mounts", "Shelving & Storage", "Fixtures & Hardware"],
+  },
+  {
+    icon: Bath,
+    title: "Bathroom",
+    description:
+      "Updates and repairs that keep your bathroom working well and looking fresh.",
+    features: [
+      "Vanity Replacement",
+      "Faucet Installation",
+      "Accessory Replacement",
+      "Toilet Repair & Replacement",
+    ],
+  },
+  {
+    icon: UtensilsCrossed,
+    title: "Kitchen",
+    description:
+      "Fix the leaks and upgrades that make your kitchen harder to use.",
+    features: ["Kitchen Faucet Installation", "Kitchen Drain Repair"],
+  },
+  {
+    icon: Refrigerator,
+    title: "Appliances",
+    description:
+      "Safe, correct installation of your new household appliances.",
+    features: [
+      "Fridge Installation",
+      "Stove Installation",
+      "Microwave Installation",
+      "Washer Installation",
+      "Dryer Installation",
+    ],
+  },
+  {
+    icon: Home,
+    title: "Roofing",
+    description:
+      "Protect your home from the top down with repairs and routine upkeep.",
+    features: ["Roof Leak Repair", "Shingle Replacement", "Gutter Cleaning"],
   },
 ];
 
@@ -115,6 +160,317 @@ const navItems = [
   { id: "process", label: "How It Works" },
   { id: "contact", label: "Contact" },
 ];
+
+type Service = (typeof services)[number];
+
+function ServiceCard({ service }: { service: Service }) {
+  // Hover (mouse) shows the sub-services; click/tap pins them open or closed.
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const open = hovered || pinned;
+  const Icon = service.icon;
+
+  return (
+    <div
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
+      onClick={() => setPinned(!pinned)}
+      className={`bg-card rounded-xl p-7 border cursor-pointer transition-all duration-200 ${
+        open
+          ? "border-accent/40 shadow-lg"
+          : "border-border hover:shadow-lg"
+      }`}
+    >
+      <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-5">
+        <Icon size={22} className="text-accent" />
+      </div>
+      <h3
+        className="text-base font-extrabold text-foreground mb-2"
+        style={{ fontFamily: "Manrope, sans-serif" }}
+      >
+        {service.title}
+      </h3>
+      <p className="text-muted-foreground text-sm leading-relaxed mb-5">
+        {service.description}
+      </p>
+
+      <button
+        type="button"
+        aria-expanded={open}
+        className="w-full flex items-center justify-between text-xs font-bold text-primary hover:text-primary/75 transition-colors"
+        style={{ fontFamily: "Manrope, sans-serif" }}
+      >
+        {open ? "Hide services" : "View services"}
+        <ChevronDown
+          size={16}
+          className={`transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      <div
+        className={`grid transition-all duration-300 ease-in-out ${
+          open ? "grid-rows-[1fr] opacity-100 mt-4" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <ul className="overflow-hidden flex flex-col gap-2">
+          {service.features.map((f) => (
+            <li
+              key={f}
+              className="flex items-center gap-2 text-xs text-muted-foreground"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// ---- Winter offer popup: edit the text here ----
+const winterOffer = {
+  badge: "Winter Offer",
+  title: "Gutter Cleaning Special",
+  text: "Keep ice and snow from damaging your gutters and roof. Book your gutter cleaning this winter and ask about our seasonal offer.",
+  note: "Free estimates · Cincinnati, OH & surrounding areas",
+};
+
+function WinterOfferPopup() {
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"offer" | "form" | "sent">("offer");
+  const [form, setForm] = useState({ name: "", phone: "", email: "" });
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  // Show the popup once per visit, shortly after the page loads
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("winterOfferSeen") === "1";
+    } catch {}
+    if (seen) return;
+    const t = setTimeout(() => setOpen(true), 2000);
+    return () => clearTimeout(t);
+  }, []);
+
+  const close = () => {
+    setOpen(false);
+    try {
+      sessionStorage.setItem("winterOfferSeen", "1");
+    } catch {}
+  };
+
+  // The "Winter Offer" button in the header reopens the popup
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener("open-winter-offer", show);
+    return () => window.removeEventListener("open-winter-offer", show);
+  }, []);
+
+  // Close with the Escape key
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Sends the customer's details to you by email (through Formspree)
+  const handleClaim = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSending(true);
+    setError("");
+    try {
+      const response = await fetch("https://formspree.io/f/xkjwkeln", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: "Winter Offer Claimed - Gutter Cleaning",
+          name: form.name,
+          phone: form.phone,
+          email: form.email,
+          service: "Winter Offer - Gutter Cleaning",
+          message:
+            "This customer claimed the Winter Offer for gutter cleaning from the website popup.",
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.errors?.[0]?.message || "Failed to send");
+      }
+      setView("sent");
+      setForm({ name: "", phone: "", email: "" });
+    } catch (err) {
+      console.error("Winter offer error:", err);
+      setError(
+        "We couldn't send your request. Please call us at 617-368-0505."
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (!open) return null;
+
+  const inputClass =
+    "w-full bg-input-background border border-border rounded-lg px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary/40 transition-colors";
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm"
+      onClick={close}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="winter-offer-title"
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-background rounded-2xl shadow-2xl"
+      >
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+        >
+          <X size={18} />
+        </button>
+
+        <div className="bg-primary text-primary-foreground px-8 pt-10 pb-8 text-center rounded-t-2xl">
+          <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4">
+            <Snowflake size={28} className="text-accent" />
+          </div>
+          <span className="text-accent text-xs font-bold tracking-[0.2em] uppercase">
+            {winterOffer.badge}
+          </span>
+          <h2
+            id="winter-offer-title"
+            className="text-3xl font-extrabold mt-2 leading-tight"
+            style={{ fontFamily: "Manrope, sans-serif" }}
+          >
+            {winterOffer.title}
+          </h2>
+        </div>
+
+        <div className="px-8 py-7">
+          {view === "offer" && (
+            <div className="text-center">
+              <p className="text-muted-foreground text-sm leading-relaxed mb-6">
+                {winterOffer.text}
+              </p>
+              <div className="flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => setView("form")}
+                  className="bg-accent text-accent-foreground font-bold py-3.5 rounded-lg hover:bg-accent/90 transition-colors text-sm"
+                  style={{ fontFamily: "Manrope, sans-serif" }}
+                >
+                  Claim This Offer
+                </button>
+                <a
+                  href="tel:6173680505"
+                  className="border-2 border-primary text-primary font-bold py-3.5 rounded-lg hover:bg-primary/5 transition-colors text-sm flex items-center justify-center gap-2"
+                  style={{ fontFamily: "Manrope, sans-serif" }}
+                >
+                  <Phone size={15} /> Call Us
+                </a>
+              </div>
+              <p className="text-muted-foreground text-xs mt-5">
+                {winterOffer.note}
+              </p>
+            </div>
+          )}
+
+          {view === "form" && (
+            <form onSubmit={handleClaim} className="flex flex-col gap-3">
+              <p className="text-muted-foreground text-sm text-center leading-relaxed mb-1">
+                Enter your details and we'll contact you to book your gutter
+                cleaning.
+              </p>
+              <input
+                type="text"
+                required
+                placeholder="Full name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className={inputClass}
+              />
+              <input
+                type="tel"
+                required
+                placeholder="Phone number"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className={inputClass}
+              />
+              <input
+                type="email"
+                required
+                placeholder="Email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={inputClass}
+              />
+
+              {error && (
+                <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3">
+                  <p className="text-sm text-red-600">{error}</p>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={sending}
+                className="bg-accent text-accent-foreground font-bold py-3.5 rounded-lg hover:bg-accent/90 transition-colors text-sm mt-1 disabled:opacity-60 disabled:cursor-not-allowed"
+                style={{ fontFamily: "Manrope, sans-serif" }}
+              >
+                {sending ? "Sending..." : "Send My Request"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("offer")}
+                className="text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                Back
+              </button>
+            </form>
+          )}
+
+          {view === "sent" && (
+            <div className="flex flex-col items-center text-center gap-4 py-2">
+              <div className="w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center">
+                <CheckCircle size={30} className="text-accent" />
+              </div>
+              <h3
+                className="text-xl font-extrabold text-foreground"
+                style={{ fontFamily: "Manrope, sans-serif" }}
+              >
+                Offer Claimed!
+              </h3>
+              <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
+                Thanks! We received your request and will contact you shortly
+                to schedule your gutter cleaning.
+              </p>
+              <button
+                type="button"
+                onClick={close}
+                className="text-sm font-bold text-primary hover:underline"
+              >
+                Close
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function ContactForm() {
   const [form, setForm] = useState({
@@ -288,6 +644,10 @@ function ContactForm() {
           <option>Drywall Repair / Installation</option>
           <option>Furniture Assembly</option>
           <option>General Installation</option>
+          <option>Bathroom Services</option>
+          <option>Kitchen Services</option>
+          <option>Appliance Installation</option>
+          <option>Roofing Services</option>
           <option>Multiple Services</option>
           <option>Other</option>
         </select>
@@ -343,6 +703,8 @@ export default function App() {
       className="min-h-screen bg-background text-foreground"
       style={{ fontFamily: "DM Sans, sans-serif" }}
     >
+      <WinterOfferPopup />
+
       {/* NAV */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
   <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
@@ -371,7 +733,18 @@ export default function App() {
       ))}
     </nav>
 
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-3 sm:gap-4">
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("open-winter-offer"))}
+        aria-label="Winter Offer: Gutter Cleaning"
+        className="flex items-center gap-1.5 bg-accent/10 text-accent hover:bg-accent/20 font-bold text-xs px-3 py-2 rounded-full transition-colors"
+        style={{ fontFamily: "Manrope, sans-serif" }}
+      >
+        <Snowflake size={15} />
+        <span className="hidden sm:inline">Winter Offer</span>
+      </button>
+
       <a
         href="tel:6173680505"
         className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/75 transition-colors"
@@ -535,40 +908,10 @@ export default function App() {
               with care and precision.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {services.map((service) => {
-              const Icon = service.icon;
-              return (
-                <div
-                  key={service.title}
-                  className="bg-card rounded-xl p-7 border border-border hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-5">
-                    <Icon size={22} className="text-accent" />
-                  </div>
-                  <h3
-                    className="text-base font-extrabold text-foreground mb-2"
-                    style={{ fontFamily: "Manrope, sans-serif" }}
-                  >
-                    {service.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-5">
-                    {service.description}
-                  </p>
-                  <ul className="flex flex-col gap-2">
-                    {service.features.map((f) => (
-                      <li
-                        key={f}
-                        className="flex items-center gap-2 text-xs text-muted-foreground"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
+            {services.map((service) => (
+              <ServiceCard key={service.title} service={service} />
+            ))}
           </div>
         </div>
       </section>
