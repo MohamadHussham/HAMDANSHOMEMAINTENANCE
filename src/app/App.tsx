@@ -1133,7 +1133,7 @@ export default function App() {
                     Service Area
                   </p>
                   <p className="text-sm font-bold text-foreground mt-0.5">
-                    Cincinnati, OH & Surrounding Areas
+                    The Greater Cincinnati & Dayton Areas
                   </p>
                 </div>
               </div>
