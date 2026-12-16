@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { DoorOpen } from "lucide-react";
 import {
   Phone,
   Mail,
@@ -1189,7 +1190,7 @@ export default function App() {
             </a>
           </div>
           <p className="text-primary-foreground/35 text-xs">
-            © 2025 Hamdans Home Maintenance LLC
+            © 2026 Hamdans Home Maintenance LLC
           </p>
         </div>
       </footer>
