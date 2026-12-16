@@ -90,7 +90,23 @@ const services = [
       "Protect your home from the top down with repairs and routine upkeep.",
     features: ["Roof Leak Repair", "Shingle Replacement", "Gutter Cleaning"],
   },
+  {
+  title: "Doors & Windows",
+  icon: DoorOpen, // from lucide-react; swap for whatever icon set you use
+  description: "Installation, repair, and sealing for doors and windows.",
+  subServices: [
+    "Door installation",
+    "Door repair and adjustment",
+    "Lock replacement and rekeying",
+    "Window installation",
+    "Window repair (glass, frames, hardware)",
+    "Sliding door and window track repair",
+    "Weatherstripping and sealing",
+    "Screen repair and replacement",
+  ],
+},
 ];
+
 
 const pillars = [
   {
