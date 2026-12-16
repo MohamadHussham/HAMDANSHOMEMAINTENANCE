@@ -271,7 +271,7 @@ function WinterOfferPopup() {
       seen = sessionStorage.getItem("winterOfferSeen") === "1";
     } catch {}
     if (seen) return;
-    const t = setTimeout(() => setOpen(true), 2000);
+    const t = setTimeout(() => setOpen(true), 10000);
     return () => clearTimeout(t);
   }, []);
 
