@@ -22,6 +22,9 @@ import {
   ChevronDown,
   Snowflake,
   DoorOpen,
+  ShieldCheck,
+  Handshake,
+  Calculator,
 } from "lucide-react";
 
 const services = [
@@ -183,7 +186,8 @@ const navItems = [
 type Service = (typeof services)[number];
 
 function ServiceCard({ service }: { service: Service }) {
-  // Hover (mouse) shows the sub-services; click/tap pins them open or closed.
+  // Phone: only icon + name show; tap opens the description and sub-services.
+  // Desktop/tablet: description always shows; hover shows the sub-services, click pins them.
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const open = hovered || pinned;
@@ -194,29 +198,50 @@ function ServiceCard({ service }: { service: Service }) {
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
       onClick={() => setPinned(!pinned)}
-      className={`bg-card rounded-xl p-7 border cursor-pointer transition-all duration-200 ${
+      className={`bg-card rounded-xl p-5 sm:p-7 border cursor-pointer transition-all duration-200 ${
         open
           ? "border-accent/40 shadow-lg"
           : "border-border hover:shadow-lg"
       }`}
     >
-      <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-5">
-        <Icon size={22} className="text-accent" />
-      </div>
-      <h3
-        className="text-base font-extrabold text-foreground mb-2"
-        style={{ fontFamily: "Manrope, sans-serif" }}
+      {/* Header: icon + name (+ chevron on phones) */}
+      <div
+        className="flex items-center gap-4 sm:block"
+        role="button"
+        aria-expanded={open}
       >
-        {service.title}
-      </h3>
-      <p className="text-muted-foreground text-sm leading-relaxed mb-5">
+        <div className="w-12 h-12 shrink-0 rounded-xl bg-accent/10 flex items-center justify-center sm:mb-5">
+          <Icon size={22} className="text-accent" />
+        </div>
+        <h3
+          className="flex-1 text-base font-extrabold text-foreground sm:mb-2"
+          style={{ fontFamily: "Manrope, sans-serif" }}
+        >
+          {service.title}
+        </h3>
+        <ChevronDown
+          size={20}
+          aria-hidden="true"
+          className={`sm:hidden shrink-0 text-primary transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </div>
+
+      {/* Description: hidden on phones until opened */}
+      <p
+        className={`text-muted-foreground text-sm leading-relaxed ${
+          open ? "mt-4" : "hidden"
+        } sm:block sm:mt-0 sm:mb-5`}
+      >
         {service.description}
       </p>
 
+      {/* "View services" toggle: tablet/desktop only */}
       <button
         type="button"
         aria-expanded={open}
-        className="w-full flex items-center justify-between text-xs font-bold text-primary hover:text-primary/75 transition-colors"
+        className="hidden sm:flex w-full items-center justify-between text-xs font-bold text-primary hover:text-primary/75 transition-colors"
         style={{ fontFamily: "Manrope, sans-serif" }}
       >
         {open ? "Hide services" : "View services"}
@@ -228,6 +253,7 @@ function ServiceCard({ service }: { service: Service }) {
         />
       </button>
 
+      {/* Sub-services */}
       <div
         className={`grid transition-all duration-300 ease-in-out ${
           open ? "grid-rows-[1fr] opacity-100 mt-4" : "grid-rows-[0fr] opacity-0"
@@ -823,89 +849,113 @@ export default function App() {
       {/* HERO */}
       <section
         id="hero"
-        className="pt-16 min-h-screen grid md:grid-cols-[1fr_1fr]"
+        className="relative overflow-hidden pt-20 min-h-screen flex items-center bg-primary"
       >
-        {/* Left — copy */}
-        <div className="flex flex-col justify-center px-8 md:px-16 lg:px-20 py-24 md:py-0">
-          <span className="text-accent text-xs font-bold tracking-[0.2em] uppercase mb-5">
-            SERVING THE GREATER CINCINNATI & DAYTON AREAS
-          </span>
-          <h1
-            className="text-[clamp(2.8rem,6vw,4.5rem)] font-extrabold text-primary leading-[1.05] mb-6"
-            style={{ fontFamily: "Manrope, sans-serif" }}
-          >
-            Handy Man Services<br />
-            Done Right.
-          </h1>
-          <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-9 max-w-md">
-            Professional painting, drywall, furniture assembly, and
-            installations — delivered on time, at a price that makes sense.
-          </p>
-          <div className="flex flex-wrap gap-3 mb-10">
-            <button
-              onClick={() => scrollTo("contact")}
-              className="bg-primary text-primary-foreground font-bold px-8 py-4 rounded-lg hover:bg-primary/90 transition-all flex items-center gap-2 text-sm"
-              style={{ fontFamily: "Manrope, sans-serif" }}
-            >
-              Get a Free Estimate <ChevronRight size={16} />
-            </button>
-            <a
-              href="tel:6173680505"
-              className="border-2 border-primary text-primary font-bold px-8 py-4 rounded-lg hover:bg-primary/5 transition-all flex items-center gap-2 text-sm"
-              style={{ fontFamily: "Manrope, sans-serif" }}
-            >
-              <Phone size={15} /> Call Now
-            </a>
-          </div>
-          <div className="flex flex-wrap gap-5">
-            {["Licensed & Insured", "Free Estimates", "Satisfaction Guaranteed"].map(
-              (tag) => (
-                <span
-                  key={tag}
-                  className="flex items-center gap-1.5 text-sm text-muted-foreground"
-                >
-                  <CheckCircle size={14} className="text-accent shrink-0" />
-                  {tag}
-                </span>
-              )
-            )}
-          </div>
+        {/* Photo (right side) */}
+        <div className="absolute inset-y-0 right-0 hidden md:block md:w-[60%]">
+          <img
+            src="/images/hero-hamdan.webp"
+            alt="Hamdan, owner of Hamdan's Home Maintenance, standing in front of a home"
+            className="w-full h-full object-cover object-top"
+          />
+          {/* Navy fade from the left */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 85%, transparent) 30%, transparent 75%)",
+            }}
+          />
         </div>
 
-        {/* Right — image split */}
-        <div className="relative hidden md:block bg-secondary">
-          <img
-            src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=960&h=1080&fit=crop&auto=format"
-            alt="Professional home maintenance worker painting a wall"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-primary/25" />
+        {/* Copy */}
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-8 py-16 md:py-24">
+          <div className="max-w-xl lg:max-w-2xl">
+            <h1
+              className="text-[clamp(2.6rem,5.6vw,4.4rem)] font-extrabold text-white leading-[1.05]"
+              style={{ fontFamily: "Manrope, sans-serif" }}
+            >
+              Reliable Home Repairs.
+              <br />
+              <span className="text-accent">Professional Results.</span>
+            </h1>
+            <svg
+              viewBox="0 0 400 20"
+              className="w-72 sm:w-96 h-5 mt-3 mb-6 text-accent"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 16 C100 2, 300 2, 398 14"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            </svg>
 
-          {/* Floating stat cards */}
-          <div className="absolute bottom-14 left-8 bg-background/95 backdrop-blur-sm rounded-xl p-5 shadow-2xl">
-            <p
-              className="text-4xl font-extrabold text-primary leading-none"
-              style={{ fontFamily: "Manrope, sans-serif" }}
-            >
-              5.0
+            <p className="text-white/90 text-base md:text-lg leading-relaxed mb-9 max-w-lg">
+              From painting and drywall repairs to doors, windows,
+              installations, and general home maintenance — we help keep your
+              home looking its best.
             </p>
-            <div className="flex gap-0.5 my-1.5">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={11} className="text-accent fill-accent" />
-              ))}
+
+            {/* Trust badges */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mb-10">
+              <div className="flex items-center gap-3">
+                <ShieldCheck size={36} className="text-accent shrink-0" strokeWidth={1.6} />
+                <span className="text-white text-sm leading-tight">
+                  Licensed &amp;
+                  <br />
+                  Insured
+                </span>
+              </div>
+              <div className="hidden sm:block w-px h-10 bg-accent/60" />
+              <div className="flex items-center gap-3">
+                <Handshake size={36} className="text-accent shrink-0" strokeWidth={1.6} />
+                <span className="text-white text-sm leading-tight">
+                  Free
+                  <br />
+                  Estimates
+                </span>
+              </div>
+              <div className="hidden sm:block w-px h-10 bg-accent/60" />
+              <div className="flex items-center gap-3">
+                <Home size={36} className="text-accent shrink-0" strokeWidth={1.6} />
+                <span className="text-white text-sm leading-tight">
+                  Serving
+                  <br />
+                  Cincinnati &amp; Dayton, OH
+                </span>
+              </div>
             </div>
-            <p className="text-muted-foreground text-xs">Average Rating</p>
-          </div>
-          <div className="absolute top-14 right-8 bg-background/95 backdrop-blur-sm rounded-xl p-5 shadow-2xl">
-            <p
-              className="text-4xl font-extrabold text-primary leading-none"
-              style={{ fontFamily: "Manrope, sans-serif" }}
-            >
-              100%
-            </p>
-            <p className="text-muted-foreground text-xs mt-1.5">
-              Satisfaction Rate
-            </p>
+
+            {/* Buttons */}
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={() => scrollTo("contact")}
+                className="bg-accent text-accent-foreground font-bold px-8 py-4 rounded-xl hover:brightness-95 transition-all flex items-center gap-2.5 text-base"
+                style={{ fontFamily: "Manrope, sans-serif" }}
+              >
+                <Calculator size={20} /> Get a Free Estimate <ChevronRight size={18} />
+              </button>
+              <a
+                href="tel:6173680505"
+                className="border-2 border-white text-white font-bold px-8 py-4 rounded-xl hover:bg-white/10 transition-all flex items-center gap-2.5 text-base"
+                style={{ fontFamily: "Manrope, sans-serif" }}
+              >
+                <Phone size={18} /> Call Now
+              </a>
+            </div>
+
+            {/* Mobile photo */}
+            <div className="md:hidden mt-10 -mx-6 sm:-mx-8 relative">
+              <img
+                src="/images/hero-hamdan.webp"
+                alt="Hamdan, owner of Hamdan's Home Maintenance, standing in front of a home"
+                className="w-full h-[420px] object-cover object-top"
+              />
+              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-primary to-transparent" />
+            </div>
           </div>
         </div>
       </section>
@@ -928,7 +978,7 @@ export default function App() {
               with care and precision.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 items-start">
             {services.map((service) => (
               <ServiceCard key={service.title} service={service} />
             ))}
